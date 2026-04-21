@@ -1,4 +1,4 @@
-# 🐉 La2Offline 4 (L2RT) — Docker Setup
+# 🐉 Lineage 2 Server 4 (La2Offline 4/L2RT) — Docker Setup
 
 🌐 **Язык:** [English](README.md) | Русский
 
