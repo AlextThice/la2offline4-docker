@@ -68,7 +68,7 @@ The servers are written for Java 1.6. To correctly compile scripts (AI, quests, 
 
 > ⚠️ This step is performed **once** before the first launch. The image is saved locally in Docker.
 
-Navigate to the `docker/` folder and run:
+Navigate to the `la2docker/` folder and run:
 ```cmd
 docker build -t la2_java7:latest ./java/
 ```
@@ -145,9 +145,12 @@ Password = your_new_password
 
 ---
 
-## Step 4 — First Launch
+## Step 4 — Extract data zip
+Navigate to the `gameserver/` folder and extract data.zip to root gameserver folder
 
-Navigate to the `docker/` folder and run:
+## Step 5 — First Launch
+
+Navigate to the `la2docker/` folder and run:
 ```cmd
 docker compose up --build -d
 ```
@@ -155,7 +158,7 @@ docker compose up --build -d
 ### Service startup order:
 1. **mysql** — initialization and dump import (~30–60 sec)
 2. **loginserver** — starts automatically after MySQL is healthy
-3. **gameserver** — starts automatically after MySQL and LoginServer are healthy
+3. **gameserver** — starts automatically after MySQL and LoginServer are healthy (very long)
 4. **adminpanel** — starts automatically after MySQL is healthy
 
 Monitor the status:
