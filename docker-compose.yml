@@ -1,0 +1,99 @@
+services:
+
+  mysql:
+    image: mysql:5.7
+    container_name: la2_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: l2rt
+    command: >
+      mysqld
+      --port=3306
+      --character-set-server=utf8
+      --collation-server=utf8_general_ci
+      --default-authentication-plugin=mysql_native_password
+      --sql-mode=NO_ENGINE_SUBSTITUTION
+      --max-allowed-packet=256M
+      --innodb-buffer-pool-size=512M
+      --skip-log-bin
+      --bind-address=0.0.0.0
+    volumes:
+      - ./mysql/data:/var/lib/mysql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "0.0.0.0:3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-P", "3306", "-h", "127.0.0.1", "-u", "root"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+      
+  # ──────────────────────────────────────────────
+  #  Admin Panel — смена паролей аккаунтов
+  #  Доступ: http://192.168.1.99:8080
+  # ──────────────────────────────────────────────
+  adminpanel:
+    image: python:3.11-slim
+    container_name: la2_admin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_USER=root
+      - DB_PASS=
+      - DB_NAME=l2rt
+    volumes:
+      - ./adminpanel:/app
+    working_dir: /app
+    command: >
+      sh -c "pip install flask pymysql -q && python app.py"
+    ports:
+      - "0.0.0.0:8080:5000"
+
+  loginserver:
+    build:
+      context: .
+      dockerfile: loginserver/Dockerfile
+    image: la2_loginserver:latest
+    container_name: la2_login
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./loginserver/config:/app/config
+      - ./loginserver/logs:/app/log
+    ports:
+      - "0.0.0.0:2106:2106"
+      - "0.0.0.0:9014:9014"
+    healthcheck:
+      test: ["CMD-SHELL", "ss -tlnp | grep ':2106' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+
+  gameserver:
+    build:
+      context: .
+      dockerfile: gameserver/Dockerfile
+    image: la2_gameserver:latest
+    container_name: la2_game
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      loginserver:
+        condition: service_healthy
+    volumes:
+      - ./gameserver/config:/app/config
+      - ./gameserver/logs:/app/log
+      - ./gameserver/data:/app/data
+    ports:
+      - "0.0.0.0:7777:7777"
