@@ -1,0 +1,4 @@
+#the hexID to auth into login
+#Mon Apr 20 13:26:54 GMT 2026
+HexID=317680d82e7e3e93bcdf21717ad0472c
+ServerID=1
